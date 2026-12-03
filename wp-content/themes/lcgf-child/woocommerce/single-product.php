@@ -15,6 +15,8 @@ get_header('shop');
         global $product;
 
         $cat_links = wc_get_product_category_list($product->get_id(), ', ');
+        // Vendita a cartoni (lcgf-cartoni.php): box d'acquisto al posto di prezzo + form.
+        $lcgf_ct = function_exists('lcgf_ct_row') && lcgf_ct_row($product);
     ?>
 
     <nav style="font-size:.82rem;color:var(--c-muted);margin-bottom:24px">
@@ -28,7 +30,7 @@ get_header('shop');
     <div class="lcgf-pdp" style="display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:start">
 
       <!-- GALLERY -->
-      <div class="lcgf-pdp-gallery" style="position:relative">
+      <div class="lcgf-pdp-gallery<?php echo $lcgf_ct ? ' lcgf-ct-crop' : ''; ?>" style="position:relative">
         <div style="background:var(--c-white);border-radius:var(--r-xl);padding:24px;box-shadow:var(--sh-1);position:relative;overflow:hidden;aspect-ratio:1/1;display:grid;place-items:center">
           <?php
           $img_id = $product->get_image_id();
@@ -58,13 +60,20 @@ get_header('shop');
         </div>
         <?php endif; ?>
 
+        <?php if ($lcgf_ct) : ?>
+          <?php echo lcgf_ct_buy_box($product); ?>
+        <?php else : ?>
         <div style="font-family:var(--f-display);font-size:2.4rem;color:var(--c-olive-deep);font-weight:600;margin:18px 0 26px">
           <?php echo $product->get_price_html(); ?>
         </div>
 
+        <?php endif; ?>
+
         <?php if (function_exists('lcgf_pickup_badge_html')) echo lcgf_pickup_badge_html($product); ?>
 
-        <?php if (!$product->is_in_stock()) : ?>
+        <?php if ($lcgf_ct) : ?>
+          <?php // acquisto già nel box a cartoni ?>
+        <?php elseif (!$product->is_in_stock()) : ?>
           <?php if (function_exists('lcgf_is_coming_soon') && lcgf_is_coming_soon($product)) : ?>
             <div class="lcgf-soon-notice">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -117,7 +126,7 @@ get_header('shop');
           if ($lcgf_is_pickup) {
               $meta_rows[lcgf_pickup_str('row_label')] = '<strong style="color:#b07d12">' . esc_html(lcgf_pickup_str('row_val')) . '</strong>';
           } else {
-              $meta_rows[lcgf_t('sp_ship')] = lcgf_t('sp_ship_val');
+              $meta_rows[lcgf_t('sp_ship')] = $lcgf_ct ? esc_html(lcgf_ct_s('ship_label')) : lcgf_t('sp_ship_val');
           }
           $meta_rows[lcgf_t('sp_cert')] = lcgf_t('sp_cert_val');
           $meta_rows[lcgf_t('sp_lab')]  = lcgf_t('sp_lab_val');

@@ -28,24 +28,11 @@
     <?php
     // Voci di navigazione (riusate per nav desktop + menu mobile)
     $lcgf_nav_items = [];
-    $lcgf_nav_items[] = ['url' => get_permalink(wc_get_page_id('shop')), 'label_html' => lcgf_t('nav_catalogo')];
-    $default_cat = (int) get_option('default_product_cat');
-    $cats = get_terms([
-      'taxonomy'   => 'product_cat',
-      'hide_empty' => true,
-      'exclude'    => array_filter([$default_cat]),
-      'slug'       => ['pane-basi', 'dolci-colazione'],
-    ]);
-    if (empty($cats) || is_wp_error($cats)) {
-      $cats = get_terms(['taxonomy'=>'product_cat','hide_empty'=>true,'exclude'=>array_filter([$default_cat])]);
-    }
-    if (!is_wp_error($cats)) foreach ($cats as $cat) {
-      if (strtolower($cat->slug) === 'uncategorized' || strtolower($cat->name) === 'senza categoria') continue;
-      $lcgf_nav_items[] = ['url' => get_term_link($cat), 'label_html' => esc_html($cat->name)];
-    }
+    // 3/12/2026: un solo punto d'acquisto (vendita a cartoni), niente categorie né area rivenditori.
+    $lcgf_nav_items[] = ['url' => get_permalink(wc_get_page_id('shop')), 'label_html' => function_exists('lcgf_ct_s') ? esc_html(lcgf_ct_s('nav')) : lcgf_t('nav_catalogo')];
     $lcgf_nav_items[] = ['url' => get_post_type_archive_link('lcgf_evento'), 'label_html' => lcgf_t('nav_fiere')];
     $lcgf_nav_items[] = ['url' => lcgf_page_url('chi-siamo'), 'label_html' => lcgf_t('nav_chisiamo')];
-    if (function_exists('lcgf_rv_page_url')) $lcgf_nav_items[] = ['url' => lcgf_rv_page_url(), 'label_html' => esc_html(lcgf_rv_s('nav'))];
+    $lcgf_nav_items[] = ['url' => lcgf_page_url('contatti'), 'label_html' => lcgf_t('nav_contatti')];
     ?>
     <nav class="lcgf-nav" aria-label="Navigazione principale">
       <ul>

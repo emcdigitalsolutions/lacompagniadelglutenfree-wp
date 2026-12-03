@@ -1,40 +1,35 @@
 <?php
 /**
- * Plugin Name: LCGF — Soft launch (solo prodotti attivi acquistabili)
- * Description: Fase di lancio graduale (richiesta cliente 27/7/2026): solo un set
- *   ristretto di prodotti è acquistabile; tutti gli altri restano VISIBILI a
- *   catalogo con badge "Disponibile a breve" e non sono ordinabili (mostrano il
- *   form "avvisami quando disponibile"). Per attivare altri prodotti man mano
- *   basta aggiornare l'option `lcgf_launch_active_it_slugs` e rilanciare
- *   /wp-admin/?lcgf_action=launch_reconcile (admin).
+ * Plugin Name: LCGF — Prodotti in vendita (gli altri nascosti)
+ * Description: Solo un set ristretto di prodotti è in vendita. Dal 3/12/2026
+ *   (richiesta cliente) tutti gli altri NON si mostrano: vengono messi in BOZZA
+ *   con il meta `_lcgf_hidden=yes` (niente catalogo, ricerca, sitemap; URL 404).
+ *   Non vengono cancellati: quando arrivano si riattivano aggiungendo lo slug IT
+ *   qui sotto (o nell'option `lcgf_launch_active_it_slugs`) e bumpando
+ *   LCGF_LAUNCH_VER, oppure con /?lcgf_action=launch_reconcile (admin).
+ *   Ricordarsi anche la riga di listino in lcgf-cartoni.php (vendita a cartoni).
  *
  * @author EMC Digital Solutions
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('LCGF_LAUNCH_VER', '2026-11-27-1');
+define('LCGF_LAUNCH_VER', '2026-12-03-1');
 
 /**
- * Slug (in lingua IT, lingua di default) dei prodotti ATTIVI/acquistabili.
+ * Slug (in lingua IT, lingua di default) dei prodotti IN VENDITA.
  * Espansi automaticamente a tutte le traduzioni Polylang. Override via option.
  */
 function lcgf_launch_active_it_slugs() {
     $default = array(
-        'pinsa-romana',     // Base Pinsa Romana
         'base-pizza',       // Base Pizza
+        'pinsa-romana',     // Base Pinsa Romana
         'focaccia-rotonda', // Focaccia Rotonda
         'pane-filoncino',   // Pane Filoncino
         'pane-rosetta',     // Pane Rosetta
-        // 27/11/2026: richiesta cliente, tutto il catalogo acquistabile
-        'grissini',
-        'pan-grattato',
-        'biscotti',
-        'tiramisu',
-        'brioche',
-        'cornetto-vuoto',
-        'crostate',
-        'box-family',
+        // 3/12/2026: tutti gli altri nascosti finché non tornano disponibili
+        // (grissini, pan-grattato, biscotti, tiramisu, brioche, cornetto-vuoto,
+        //  crostate, box-family, …).
     );
     $opt = get_option('lcgf_launch_active_it_slugs');
     if (is_array($opt) && !empty($opt)) return array_values(array_filter(array_map('sanitize_title', $opt)));
@@ -73,8 +68,8 @@ function lcgf_is_coming_soon($product) {
 }
 
 /**
- * Applica lo stato di lancio a TUTTO il catalogo (idempotente):
- * attivi → instock + niente flag; tutti gli altri → outofstock + flag coming_soon.
+ * Applica lo stato a TUTTO il catalogo (idempotente):
+ * in vendita → pubblicato + instock; tutti gli altri → bozza + `_lcgf_hidden`.
  * Gestisce anche le variazioni dei prodotti variabili.
  */
 function lcgf_launch_reconcile() {
@@ -98,7 +93,7 @@ function lcgf_launch_reconcile() {
         foreach ($ids as $i) $active_ids[(int) $i] = true;
     }
 
-    // Tutti i prodotti pubblicati, in ogni lingua.
+    // Tutti i prodotti pubblicati + quelli nascosti da noi, in ogni lingua.
     $all = get_posts(array(
         'post_type'   => 'product',
         'post_status' => 'publish',
@@ -107,8 +102,19 @@ function lcgf_launch_reconcile() {
         'lang'        => '',
         'suppress_filters' => false,
     ));
+    $hidden = get_posts(array(
+        'post_type'   => 'product',
+        'post_status' => 'draft',
+        'numberposts' => -1,
+        'fields'      => 'ids',
+        'lang'        => '',
+        'suppress_filters' => false,
+        'meta_key'    => '_lcgf_hidden',
+        'meta_value'  => 'yes',
+    ));
+    $all = array_unique(array_merge($all, $hidden));
 
-    $stats = array('active' => 0, 'soon' => 0, 'skipped' => 0);
+    $stats = array('active' => 0, 'hidden' => 0, 'skipped' => 0);
 
     // Sospendi il sync stock tra traduzioni: qui impostiamo esplicitamente ogni post.
     $had_sync = function_exists('lcgf_stock_sync_busy');
@@ -120,11 +126,19 @@ function lcgf_launch_reconcile() {
         $is_active = isset($active_ids[(int) $pid]);
         $target    = $is_active ? 'instock' : 'outofstock';
 
+        delete_post_meta($pid, '_lcgf_coming_soon');
         if ($is_active) {
-            delete_post_meta($pid, '_lcgf_coming_soon');
+            if (get_post_status($pid) !== 'publish' && get_post_meta($pid, '_lcgf_hidden', true) === 'yes') {
+                wp_update_post(array('ID' => $pid, 'post_status' => 'publish'));
+            }
+            delete_post_meta($pid, '_lcgf_hidden');
         } else {
-            update_post_meta($pid, '_lcgf_coming_soon', 'yes');
+            update_post_meta($pid, '_lcgf_hidden', 'yes');
+            if (get_post_status($pid) === 'publish') {
+                wp_update_post(array('ID' => $pid, 'post_status' => 'draft'));
+            }
         }
+        $prod = wc_get_product($pid);
 
         if ($prod->get_stock_status() !== $target) {
             $prod->set_stock_status($target);
@@ -136,7 +150,7 @@ function lcgf_launch_reconcile() {
                 if ($v && $v->get_stock_status() !== $target) { $v->set_stock_status($target); $v->save(); }
             }
         }
-        $stats[$is_active ? 'active' : 'soon']++;
+        $stats[$is_active ? 'active' : 'hidden']++;
     }
 
     if ($had_sync) lcgf_stock_sync_busy(false);
@@ -213,10 +227,9 @@ add_action('init', function () {
         echo "hide_out_of_stock_items: " . get_option('woocommerce_hide_out_of_stock_items') . "\n";
         echo "Attivi (slug IT): " . implode(', ', lcgf_launch_active_it_slugs()) . "\n";
         if (function_exists('wc_get_product')) {
-            $all = get_posts(array('post_type' => 'product', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'lang' => ''));
-            $a = 0; $s = 0;
-            foreach ($all as $pid) { lcgf_is_coming_soon($pid) ? $s++ : $a++; }
-            echo "Prodotti acquistabili: $a | disponibili a breve: $s | totale: " . count($all) . "\n";
+            $a = count(get_posts(array('post_type' => 'product', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'lang' => '')));
+            $h = count(get_posts(array('post_type' => 'product', 'post_status' => 'draft', 'numberposts' => -1, 'fields' => 'ids', 'lang' => '', 'meta_key' => '_lcgf_hidden', 'meta_value' => 'yes')));
+            echo "Prodotti in vendita (post, tutte le lingue): $a | nascosti: $h\n";
         }
         exit;
     }

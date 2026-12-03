@@ -1,57 +1,13 @@
 <?php
 /**
- * Front Page LCGF — homepage custom premium.
+ * Front Page LCGF — dal 3/12/2026 apre direttamente sulla vendita a cartoni
+ * (griglia d'acquisto di lcgf-cartoni.php), poi storia, garanzie e FAQ.
  */
 get_header();
-
-// recupera featured (8 prodotti random pubblicati)
-$featured = wc_get_products(['status' => 'publish', 'limit' => 8, 'orderby' => 'rand']);
-$default_cat = (int) get_option('default_product_cat');
-$cats = get_terms([
-    'taxonomy'   => 'product_cat',
-    'hide_empty' => true,
-    'exclude'    => array_filter([$default_cat]),
-]);
-$cats = array_filter($cats, function($c) {
-    return strtolower($c->slug) !== 'uncategorized' && strtolower($c->name) !== 'senza categoria';
-});
-$logo = get_stylesheet_directory_uri() . '/assets/img/logo.webp';
 ?>
 
-<!-- HERO -->
-<section class="lcgf-hero">
-  <div class="container">
-    <div class="lcgf-hero-grid">
-      <div>
-        <span class="eyebrow"><?php echo lcgf_t('hero_eyebrow'); ?></span>
-        <h1><?php echo lcgf_t('hero_h1'); ?></h1>
-        <p class="lcgf-hero-lead"><?php echo lcgf_t('hero_lead'); ?></p>
-        <div class="lcgf-hero-ctas">
-          <a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>" class="btn btn-lg">
-            <?php echo lcgf_t('hero_cta1'); ?>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </a>
-          <a href="<?php echo esc_url(lcgf_page_url('chi-siamo')); ?>" class="btn btn-ghost btn-lg"><?php echo lcgf_t('our_story'); ?></a>
-        </div>
-        <div class="lcgf-hero-stats">
-          <div class="lcgf-hero-stat"><strong>13+</strong><span><?php echo lcgf_t('stat_products'); ?></span></div>
-          <div class="lcgf-hero-stat"><strong>0%</strong><span><?php echo lcgf_t('stat_gluten'); ?></span></div>
-          <div class="lcgf-hero-stat"><strong>20+</strong><span><?php echo lcgf_t('stat_years'); ?></span></div>
-        </div>
-      </div>
-
-      <div class="lcgf-hero-visual">
-        <div class="lcgf-hero-glow"></div>
-        <div class="lcgf-hero-logo">
-          <img src="<?php echo esc_url($logo); ?>" alt="La Compagnia del Gluten Free" fetchpriority="high" decoding="async" />
-        </div>
-        <div class="lcgf-pillbadge b1"><span class="dot"></span> <?php echo lcgf_t('gluten_free'); ?></div>
-        <div class="lcgf-pillbadge b2"><span class="dot" style="background:#C7613E"></span> <?php echo lcgf_t('lactose_free'); ?></div>
-        <div class="lcgf-pillbadge b3"><span class="dot" style="background:#C9A96E"></span> <?php echo lcgf_t('dedicated_lab'); ?></div>
-      </div>
-    </div>
-  </div>
-</section>
+<!-- PRODOTTI A CARTONI (subito in vista: titolo + griglia d'acquisto) -->
+<?php if (function_exists('lcgf_ct_section')) lcgf_ct_section(true); ?>
 
 <!-- MARQUEE -->
 <div class="lcgf-marquee" aria-hidden="true">
@@ -66,94 +22,6 @@ $logo = get_stylesheet_directory_uri() . '/assets/img/logo.webp';
     <?php endfor; ?>
   </div>
 </div>
-
-<?php do_action('lcgf_rv_banner'); ?>
-
-<!-- CATEGORIES -->
-<section class="section">
-  <div class="container">
-    <div class="lcgf-section-head">
-      <span class="eyebrow"><?php echo lcgf_t('cat_eyebrow'); ?></span>
-      <h2><?php echo lcgf_t('cat_h2'); ?></h2>
-      <p><?php echo lcgf_t('cat_sub'); ?></p>
-    </div>
-    <div class="lcgf-cat-grid">
-      <?php
-      $cat_emojis = [
-        'pane-basi'       => '🥖',
-        'pane-pizza'      => '🥖',
-        'dolci-colazione' => '🍰',
-        'dolci'           => '🍰',
-      ];
-      foreach ($cats as $cat) {
-        $hue = strpos($cat->slug, 'pane') !== false || strpos($cat->slug, 'pizza') !== false ? 'cat-pane' : 'cat-dolci';
-        $emoji = $cat_emojis[$cat->slug] ?? '🌾';
-        $url = get_term_link($cat);
-        $count = $cat->count;
-        ?>
-        <a href="<?php echo esc_url($url); ?>" class="lcgf-cat-card <?php echo esc_attr($hue); ?>">
-          <div class="lcgf-cat-card-bg">
-            <?php
-            $cat_imgs = [];
-            $cat_prods = wc_get_products(['status' => 'publish', 'limit' => 4, 'category' => [$cat->slug], 'orderby' => 'menu_order', 'order' => 'ASC']);
-            foreach ($cat_prods as $cp) {
-              $iid = $cp->get_image_id();
-              if ($iid) $cat_imgs[] = wp_get_attachment_image($iid, 'medium', false, ['alt' => '', 'loading' => 'lazy', 'decoding' => 'async']);
-            }
-            if ($cat_imgs) : ?>
-              <div class="lcgf-cat-collage n<?php echo count($cat_imgs); ?>"><?php foreach ($cat_imgs as $im) echo '<span>' . $im . '</span>'; ?></div>
-            <?php endif; ?>
-          </div>
-          
-          <div class="lcgf-cat-card-content">
-            <h3><?php echo esc_html($cat->name); ?></h3>
-            <p><?php echo (int)$count; ?> <?php echo lcgf_t('products'); ?></p>
-          </div>
-        </a>
-        <?php
-      }
-      ?>
-    </div>
-  </div>
-</section>
-
-<!-- FEATURED PRODUCTS -->
-<section class="section" style="background: var(--c-cream-2)">
-  <div class="container">
-    <div class="lcgf-section-head">
-      <span class="eyebrow"><?php echo lcgf_t('feat_eyebrow'); ?></span>
-      <h2><?php echo lcgf_t('feat_h2'); ?></h2>
-      <p><?php echo lcgf_t('feat_sub'); ?></p>
-    </div>
-
-    <?php if ($featured && count($featured) > 0): ?>
-      <div class="woocommerce">
-        <ul class="products">
-          <?php foreach ($featured as $p) :
-            $url = get_permalink($p->get_id());
-            $img = wp_get_attachment_image_url($p->get_image_id(), 'medium_large') ?: wc_placeholder_img_src();
-            ?>
-            <li class="product">
-              <a href="<?php echo esc_url($url); ?>">
-                <img src="<?php echo esc_url($img); ?>" alt="<?php echo esc_attr($p->get_name()); ?>" />
-                <h3 class="woocommerce-loop-product__title"><?php echo esc_html($p->get_name()); ?></h3>
-              </a>
-              <span class="price"><?php echo $p->get_price_html(); ?></span>
-              <a href="<?php echo esc_url('?add-to-cart=' . $p->get_id()); ?>" data-product_id="<?php echo (int)$p->get_id(); ?>" class="button add_to_cart_button ajax_add_to_cart"><?php echo lcgf_t('add_to_cart'); ?></a>
-            </li>
-          <?php endforeach; ?>
-        </ul>
-      </div>
-    <?php endif; ?>
-
-    <div style="text-align:center;margin-top:40px">
-      <a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>" class="btn btn-ghost btn-lg">
-        <?php echo lcgf_t('view_all'); ?>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
-    </div>
-  </div>
-</section>
 
 <!-- STORY SPLIT -->
 <section class="section">
