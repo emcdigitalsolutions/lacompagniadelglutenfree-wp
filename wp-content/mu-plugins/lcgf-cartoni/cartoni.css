@@ -103,6 +103,5 @@ body.lcgf-ct-bar-on #ast-scroll-top { bottom: 168px !important; }
   .lcgf-ct-bar-info { flex-basis: 100%; text-align: center; font-size: .88rem; }
   .lcgf-ct-bar-cta { width: 100%; justify-content: center; }
   body.lcgf-ct-bar-on { padding-bottom: 116px; }
-  body.lcgf-ct-bar-on .lcgf-wa { bottom: 132px !important; }
-  body.lcgf-ct-bar-on #ast-scroll-top { bottom: 200px !important; }
+  /* posizione bottoni flottanti su mobile: vedi lcgf-motion/motion.css */
 }

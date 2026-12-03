@@ -14,7 +14,7 @@ $logo = get_stylesheet_directory_uri() . '/assets/img/logo.webp';
       <div>
         <span class="eyebrow"><?php echo lcgf_t('hero_eyebrow'); ?></span>
         <h1><?php echo lcgf_t('hero_h1'); ?></h1>
-        <p class="lcgf-hero-lead"><?php echo lcgf_t('hero_lead'); ?></p>
+        <p class="lcgf-hero-lead"><?php echo function_exists('lcgf_ct_s') ? esc_html(lcgf_ct_s('hero_lead')) : lcgf_t('hero_lead'); ?></p>
         <div class="lcgf-hero-ctas">
           <a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>" class="btn btn-lg">
             <?php echo lcgf_t('hero_cta1'); ?>
@@ -23,7 +23,7 @@ $logo = get_stylesheet_directory_uri() . '/assets/img/logo.webp';
           <a href="<?php echo esc_url(lcgf_page_url('chi-siamo')); ?>" class="btn btn-ghost btn-lg"><?php echo lcgf_t('our_story'); ?></a>
         </div>
         <div class="lcgf-hero-stats">
-          <div class="lcgf-hero-stat"><strong>13+</strong><span><?php echo lcgf_t('stat_products'); ?></span></div>
+          <div class="lcgf-hero-stat"><strong>100%</strong><span><?php echo function_exists('lcgf_ct_s') ? esc_html(lcgf_ct_s('stat_lab')) : lcgf_t('dedicated_lab'); ?></span></div>
           <div class="lcgf-hero-stat"><strong>0%</strong><span><?php echo lcgf_t('stat_gluten'); ?></span></div>
           <div class="lcgf-hero-stat"><strong>20+</strong><span><?php echo lcgf_t('stat_years'); ?></span></div>
         </div>

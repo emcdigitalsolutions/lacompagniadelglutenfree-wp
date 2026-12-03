@@ -11,7 +11,7 @@
 .lcgf-rv { opacity: 0; transform: translateY(28px) scale(.985); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); will-change: opacity, transform; }
 .lcgf-rv.is-in { opacity: 1; transform: none; }
 .lcgf-rv-l { transform: translateX(-36px); }
-.lcgf-rv-r { transform: translateX(36px); }
+.lcgf-rv-r { transform: translateY(28px) scale(.94); } /* niente spostamento a destra: allargherebbe la pagina su mobile */
 
 /* Bottoni: riflesso che scorre al passaggio */
 .btn { position: relative; overflow: hidden; isolation: isolate; }
@@ -62,6 +62,25 @@
 .lcgf-logo-halo { position: absolute; width: 86%; aspect-ratio: 1 / 1; border-radius: 50%; border: 1.5px dashed rgba(255, 255, 255, .55); animation: spinSlow 60s linear infinite; }
 .lcgf-logo-halo::before { content: ""; position: absolute; inset: 7%; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .3); }
 @media (max-width: 880px) { .lcgf-split-visual--logo { aspect-ratio: 1 / 1; } }
+
+/* Intestazione mobile: ricerca e account stanno nel menu ☰. La regola del tema
+   .lcgf-hide-mobile era annullata da .lcgf-icon-btn (dichiarata dopo) e il
+   carrello finiva fuori schermo, con scorrimento laterale della pagina. */
+@media (max-width: 640px) {
+  .lcgf-icon-btn.lcgf-hide-mobile { display: none; }
+  .lcgf-actions { gap: 2px; }
+}
+
+/* Mobile: WhatsApp e "torna su" più piccoli, impilati nell'angolo, lontani dal testo */
+@media (max-width: 760px) {
+  .lcgf-wa { width: 48px !important; height: 48px !important; right: 12px !important; bottom: calc(14px + env(safe-area-inset-bottom)) !important; box-shadow: 0 6px 18px rgba(54, 78, 37, .35) !important; }
+  .lcgf-wa svg { width: 24px; height: 24px; }
+  #ast-scroll-top.ast-scroll-top-icon { width: 38px !important; height: 38px !important; line-height: 38px !important; padding: 0 !important; right: 17px !important; bottom: calc(72px + env(safe-area-inset-bottom)) !important; border-radius: 50% !important; display: none; align-items: center; justify-content: center; opacity: .88; font-size: 14px !important; box-shadow: 0 4px 12px rgba(54, 78, 37, .28) !important; }
+  #ast-scroll-top.ast-scroll-top-icon[style*="block"] { display: flex !important; }
+  #ast-scroll-top.ast-scroll-top-icon svg { width: 14px !important; height: 14px !important; }
+  body.lcgf-ct-bar-on .lcgf-wa { bottom: calc(126px + env(safe-area-inset-bottom)) !important; }
+  body.lcgf-ct-bar-on #ast-scroll-top.ast-scroll-top-icon { bottom: calc(184px + env(safe-area-inset-bottom)) !important; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .lcgf-rv { opacity: 1 !important; transform: none !important; transition: none !important; }

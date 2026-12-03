@@ -123,6 +123,13 @@ function lcgf_ct_s($key) {
             'en' => 'Choose how many cartons you need and order in a minute: the more cartons, the lower the price. Free shipping.',
             'de' => 'Wählen Sie die Anzahl der Kartons und bestellen Sie in einer Minute: je mehr Kartons, desto günstiger. Kostenloser Versand.',
             'fr' => 'Choisissez le nombre de cartons et commandez en une minute : plus vous commandez, moins vous payez. Livraison gratuite.'),
+        // Hero della home (sostituiscono hero_lead / "13+ prodotti" del tema)
+        'hero_lead' => array(
+            'it' => 'Pinsa romana, focaccia, basi pizza e pane: il nostro panificato nasce in un laboratorio dedicato, privo di contaminazioni, completamente senza glutine e senza lattosio. Si ordina a cartoni, con spedizione gratuita.',
+            'en' => 'Roman pinsa, focaccia, pizza bases and bread: our bakery products are made in a dedicated, contamination-free lab, completely gluten-free and lactose-free. Order by the carton, with free shipping.',
+            'de' => 'Pinsa Romana, Focaccia, Pizzaböden und Brot: Unsere Backwaren entstehen in einer eigenen, kontaminationsfreien Backstube, vollständig gluten- und laktosefrei. Bestellung im Karton, mit kostenlosem Versand.',
+            'fr' => 'Pinsa romaine, focaccia, bases pizza et pains : nos produits sont fabriqués dans un laboratoire dédié, sans contamination, entièrement sans gluten et sans lactose. Commande au carton, livraison gratuite.'),
+        'stat_lab'  => array('it' => 'Laboratorio senza glutine', 'en' => 'Gluten-free bakery', 'de' => 'Glutenfreie Backstube', 'fr' => 'Laboratoire sans gluten'),
         'shop_h1'   => array('it' => 'Ordina a cartoni', 'en' => 'Order by the carton', 'de' => 'Im Karton bestellen', 'fr' => 'Commander au carton'),
         'shop_eye'  => array('it' => 'Senza glutine e senza lattosio', 'en' => 'Gluten-free and lactose-free', 'de' => 'Glutenfrei und laktosefrei', 'fr' => 'Sans gluten et sans lactose'),
         'b_gf'      => array('it' => 'Senza glutine e senza lattosio', 'en' => 'Gluten-free & lactose-free', 'de' => 'Gluten- & laktosefrei', 'fr' => 'Sans gluten ni lactose'),
