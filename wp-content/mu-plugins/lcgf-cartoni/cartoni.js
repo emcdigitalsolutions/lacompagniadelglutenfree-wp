@@ -52,6 +52,8 @@
               bar.classList.remove('is-pulse'); void bar.offsetWidth; bar.classList.add('is-pulse');
             }
             document.body.dispatchEvent(new Event('wc_fragment_refresh'));
+            var icons = document.querySelectorAll('.lcgf-header .lcgf-icon-btn'), ic = icons[icons.length - 1];
+            if (ic) { ic.classList.remove('lcgf-cart-bump'); void ic.offsetWidth; ic.classList.add('lcgf-cart-bump'); }
             setTimeout(function () { btn.textContent = C.add; btn.classList.remove('is-done'); btn.disabled = false; }, 1800);
           } else {
             msg.textContent = (j && j.data && j.data.msg) || C.err; msg.classList.add('is-error');
