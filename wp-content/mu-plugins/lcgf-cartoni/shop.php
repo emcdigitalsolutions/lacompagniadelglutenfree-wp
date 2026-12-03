@@ -5,5 +5,5 @@
  */
 if (!defined('ABSPATH')) exit;
 get_header();
-lcgf_ct_section(false);
+lcgf_ct_section('shop');
 get_footer();

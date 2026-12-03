@@ -118,8 +118,6 @@ function lcgf_ct_s($key) {
     static $S = null;
     if ($S === null) $S = array(
         'nav'       => array('it' => 'Ordina', 'en' => 'Order', 'de' => 'Bestellen', 'fr' => 'Commander'),
-        'eyebrow'   => array('it' => 'Per pizzerie, ristoranti e bar', 'en' => 'For pizzerias, restaurants and bars', 'de' => 'Für Pizzerien, Restaurants und Bars', 'fr' => 'Pour pizzerias, restaurants et bars'),
-        'h1'        => array('it' => 'Basi pizza e pane senza glutine, a cartoni', 'en' => 'Gluten-free pizza bases and bread, by the carton', 'de' => 'Glutenfreie Pizzaböden und Brot im Karton', 'fr' => 'Bases pizza et pains sans gluten, au carton'),
         'lead'      => array(
             'it' => 'Scegli quanti cartoni ti servono e ordina in un minuto: più cartoni ordini, meno paghi. Spedizione gratuita.',
             'en' => 'Choose how many cartons you need and order in a minute: the more cartons, the lower the price. Free shipping.',
@@ -520,14 +518,20 @@ function lcgf_ct_quote_box() {
     <?php
 }
 
-/** Testata + griglia (home e catalogo). */
-function lcgf_ct_section($is_home = true) {
+/**
+ * Griglia di vendita.
+ * 'home' → solo griglia (sotto la hero della home, che ha già l'H1).
+ * 'shop' → testata senza titolo visibile (H1 solo per lettori di schermo/SEO).
+ */
+function lcgf_ct_section($mode = 'home') {
+    $is_home = ($mode === 'home' || $mode === true);
     ?>
-    <section class="lcgf-ct" id="prodotti">
+    <section class="lcgf-ct<?php echo $is_home ? ' lcgf-ct--home' : ''; ?>" id="prodotti">
       <div class="container">
+        <?php if (!$is_home) : ?>
         <header class="lcgf-ct-head">
-          <span class="eyebrow"><?php echo esc_html(lcgf_ct_s($is_home ? 'eyebrow' : 'shop_eye')); ?></span>
-          <h1><?php echo esc_html(lcgf_ct_s($is_home ? 'h1' : 'shop_h1')); ?></h1>
+          <h1 class="lcgf-ct-sr"><?php echo esc_html(lcgf_ct_s('shop_h1')); ?></h1>
+          <span class="eyebrow"><?php echo esc_html(lcgf_ct_s('shop_eye')); ?></span>
           <p class="lcgf-ct-lead"><?php echo esc_html(lcgf_ct_s('lead')); ?></p>
           <ul class="lcgf-ct-badges">
             <li><?php echo esc_html(lcgf_ct_s('b_gf')); ?></li>
@@ -536,7 +540,8 @@ function lcgf_ct_section($is_home = true) {
             <li><?php echo esc_html(lcgf_ct_s('b_aic')); ?></li>
           </ul>
         </header>
-        <?php if (function_exists('wc_print_notices') && !$is_home) wc_print_notices(); ?>
+        <?php if (function_exists('wc_print_notices')) wc_print_notices(); ?>
+        <?php endif; ?>
         <?php lcgf_ct_grid(); ?>
         <?php lcgf_ct_quote_box(); ?>
       </div>

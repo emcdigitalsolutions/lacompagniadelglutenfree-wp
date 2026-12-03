@@ -1,13 +1,49 @@
 <?php
 /**
- * Front Page LCGF — dal 3/12/2026 apre direttamente sulla vendita a cartoni
- * (griglia d'acquisto di lcgf-cartoni.php), poi storia, garanzie e FAQ.
+ * Front Page LCGF — hero, poi subito la griglia di vendita a cartoni
+ * (lcgf-cartoni.php), poi storia, garanzie e FAQ.
  */
 get_header();
+$logo = get_stylesheet_directory_uri() . '/assets/img/logo.webp';
 ?>
 
-<!-- PRODOTTI A CARTONI (subito in vista: titolo + griglia d'acquisto) -->
-<?php if (function_exists('lcgf_ct_section')) lcgf_ct_section(true); ?>
+<!-- HERO -->
+<section class="lcgf-hero">
+  <div class="container">
+    <div class="lcgf-hero-grid">
+      <div>
+        <span class="eyebrow"><?php echo lcgf_t('hero_eyebrow'); ?></span>
+        <h1><?php echo lcgf_t('hero_h1'); ?></h1>
+        <p class="lcgf-hero-lead"><?php echo lcgf_t('hero_lead'); ?></p>
+        <div class="lcgf-hero-ctas">
+          <a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>" class="btn btn-lg">
+            <?php echo lcgf_t('hero_cta1'); ?>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a href="<?php echo esc_url(lcgf_page_url('chi-siamo')); ?>" class="btn btn-ghost btn-lg"><?php echo lcgf_t('our_story'); ?></a>
+        </div>
+        <div class="lcgf-hero-stats">
+          <div class="lcgf-hero-stat"><strong>13+</strong><span><?php echo lcgf_t('stat_products'); ?></span></div>
+          <div class="lcgf-hero-stat"><strong>0%</strong><span><?php echo lcgf_t('stat_gluten'); ?></span></div>
+          <div class="lcgf-hero-stat"><strong>20+</strong><span><?php echo lcgf_t('stat_years'); ?></span></div>
+        </div>
+      </div>
+
+      <div class="lcgf-hero-visual">
+        <div class="lcgf-hero-glow"></div>
+        <div class="lcgf-hero-logo">
+          <img src="<?php echo esc_url($logo); ?>" alt="La Compagnia del Gluten Free" fetchpriority="high" decoding="async" />
+        </div>
+        <div class="lcgf-pillbadge b1"><span class="dot"></span> <?php echo lcgf_t('gluten_free'); ?></div>
+        <div class="lcgf-pillbadge b2"><span class="dot" style="background:#C7613E"></span> <?php echo lcgf_t('lactose_free'); ?></div>
+        <div class="lcgf-pillbadge b3"><span class="dot" style="background:#C9A96E"></span> <?php echo lcgf_t('dedicated_lab'); ?></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODOTTI A CARTONI (subito sotto la hero) -->
+<?php if (function_exists('lcgf_ct_section')) lcgf_ct_section('home'); ?>
 
 <!-- MARQUEE -->
 <div class="lcgf-marquee" aria-hidden="true">
