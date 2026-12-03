@@ -65,8 +65,6 @@
 
 /* Scheda prodotto */
 .lcgf-pdp-info .lcgf-ct-box { margin: 6px 0 10px; padding: 18px 20px; border: 1px solid var(--c-line); border-radius: var(--r-lg, 18px); background: #fff; box-shadow: var(--sh-1); }
-.lcgf-pdp-gallery.lcgf-ct-crop > div { aspect-ratio: 16 / 11 !important; padding: 0 !important; }
-.lcgf-pdp-gallery.lcgf-ct-crop img { width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; object-fit: cover !important; object-position: center 42%; filter: none !important; }
 
 /* Barra fissa "Completa l'ordine" */
 .lcgf-ct-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9990; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .97); border-top: 1px solid var(--c-line); box-shadow: 0 -8px 28px rgba(31, 27, 20, .12); backdrop-filter: blur(6px); }
