@@ -47,6 +47,8 @@
             if (bar) {
               bar.querySelector('[data-bar-label]').textContent = j.data.label;
               bar.querySelector('[data-bar-total]').textContent = j.data.total;
+              var sh = bar.querySelector('[data-bar-ship]');
+              if (sh) { sh.textContent = j.data.ship || ''; sh.classList.toggle('is-free', !!j.data.free); }
               bar.hidden = false;
               document.body.classList.add('lcgf-ct-bar-on');
               bar.classList.remove('is-pulse'); void bar.offsetWidth; bar.classList.add('is-pulse');

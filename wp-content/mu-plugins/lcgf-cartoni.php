@@ -11,7 +11,10 @@
  *     10+ cartoni → preventivo (max 9 a riga).
  *   - Listino IVA ESCLUSA; il negozio lavora IVA inclusa, quindi in carrello si
  *     aggiunge l'IVA del prodotto (reverse charge UE gestito da lcgf-eu-vat.php).
- *   - Spedizione gratuita. Barra fissa "Completa l'ordine" che porta al pagamento.
+ *   - Spedizione (richiesta cliente 16/12/2026, per non andare in contrasto con i
+ *     grossisti): GRATUITA da 4 cartoni in su nello stesso ordine (anche prodotti
+ *     diversi); da 1 a 3 cartoni trasporto fisso di 15 € (oltre a prezzo + IVA).
+ *     Barra fissa "Completa l'ordine" che porta al pagamento.
  *   - Partita IVA facoltativa (campo di lcgf-eu-vat.php).
  *
  * Per aggiungere un prodotto quando arriva: riga in lcgf_ct_listino() (slug IT)
@@ -25,6 +28,8 @@ if (!defined('ABSPATH')) exit;
 
 define('LCGF_CT_MAX', 9);                       // cartoni max per prodotto, oltre → preventivo
 define('LCGF_CT_SETUP_VER', '2026-12-03-1');    // once-run prezzi + pulizia pagine rivenditori
+define('LCGF_CT_SHIP_FREE_FROM', 4);            // cartoni nell'ordine da cui la spedizione è gratuita
+define('LCGF_CT_SHIP_COST', 15.00);             // trasporto fisso sotto la soglia (€, finale)
 
 /* =========================================================================
  * Listino (prezzo per pezzo / confezione, IVA esclusa) — chiave = slug IT
@@ -119,21 +124,26 @@ function lcgf_ct_s($key) {
     if ($S === null) $S = array(
         'nav'       => array('it' => 'Ordina', 'en' => 'Order', 'de' => 'Bestellen', 'fr' => 'Commander'),
         'lead'      => array(
-            'it' => 'Scegli quanti cartoni ti servono e ordina in un minuto: più cartoni ordini, meno paghi. Spedizione gratuita.',
-            'en' => 'Choose how many cartons you need and order in a minute: the more cartons, the lower the price. Free shipping.',
-            'de' => 'Wählen Sie die Anzahl der Kartons und bestellen Sie in einer Minute: je mehr Kartons, desto günstiger. Kostenloser Versand.',
-            'fr' => 'Choisissez le nombre de cartons et commandez en une minute : plus vous commandez, moins vous payez. Livraison gratuite.'),
+            'it' => 'Scegli quanti cartoni ti servono e ordina in un minuto: più cartoni ordini, meno paghi. Spedizione gratuita da 4 cartoni.',
+            'en' => 'Choose how many cartons you need and order in a minute: the more cartons, the lower the price. Free shipping from 4 cartons.',
+            'de' => 'Wählen Sie die Anzahl der Kartons und bestellen Sie in einer Minute: je mehr Kartons, desto günstiger. Kostenloser Versand ab 4 Kartons.',
+            'fr' => 'Choisissez le nombre de cartons et commandez en une minute : plus vous commandez, moins vous payez. Livraison gratuite dès 4 cartons.'),
         // Hero della home (sostituiscono hero_lead / "13+ prodotti" del tema)
         'hero_lead' => array(
-            'it' => 'Pinsa romana, focaccia, basi pizza e pane: il nostro panificato nasce in un laboratorio dedicato, privo di contaminazioni, completamente senza glutine e senza lattosio. Si ordina a cartoni, con spedizione gratuita.',
-            'en' => 'Roman pinsa, focaccia, pizza bases and bread: our bakery products are made in a dedicated, contamination-free lab, completely gluten-free and lactose-free. Order by the carton, with free shipping.',
-            'de' => 'Pinsa Romana, Focaccia, Pizzaböden und Brot: Unsere Backwaren entstehen in einer eigenen, kontaminationsfreien Backstube, vollständig gluten- und laktosefrei. Bestellung im Karton, mit kostenlosem Versand.',
-            'fr' => 'Pinsa romaine, focaccia, bases pizza et pains : nos produits sont fabriqués dans un laboratoire dédié, sans contamination, entièrement sans gluten et sans lactose. Commande au carton, livraison gratuite.'),
+            'it' => 'Pinsa romana, focaccia, basi pizza e pane: il nostro panificato nasce in un laboratorio dedicato, privo di contaminazioni, completamente senza glutine e senza lattosio. Si ordina a cartoni, con spedizione gratuita da 4 cartoni.',
+            'en' => 'Roman pinsa, focaccia, pizza bases and bread: our bakery products are made in a dedicated, contamination-free lab, completely gluten-free and lactose-free. Order by the carton, with free shipping from 4 cartons.',
+            'de' => 'Pinsa Romana, Focaccia, Pizzaböden und Brot: Unsere Backwaren entstehen in einer eigenen, kontaminationsfreien Backstube, vollständig gluten- und laktosefrei. Bestellung im Karton, kostenloser Versand ab 4 Kartons.',
+            'fr' => 'Pinsa romaine, focaccia, bases pizza et pains : nos produits sont fabriqués dans un laboratoire dédié, sans contamination, entièrement sans gluten et sans lactose. Commande au carton, livraison gratuite dès 4 cartons.'),
         'stat_lab'  => array('it' => 'Laboratorio senza glutine', 'en' => 'Gluten-free bakery', 'de' => 'Glutenfreie Backstube', 'fr' => 'Laboratoire sans gluten'),
         'shop_h1'   => array('it' => 'Ordina a cartoni', 'en' => 'Order by the carton', 'de' => 'Im Karton bestellen', 'fr' => 'Commander au carton'),
         'shop_eye'  => array('it' => 'Senza glutine e senza lattosio', 'en' => 'Gluten-free and lactose-free', 'de' => 'Glutenfrei und laktosefrei', 'fr' => 'Sans gluten et sans lactose'),
         'b_gf'      => array('it' => 'Senza glutine e senza lattosio', 'en' => 'Gluten-free & lactose-free', 'de' => 'Gluten- & laktosefrei', 'fr' => 'Sans gluten ni lactose'),
-        'b_ship'    => array('it' => 'Spedizione gratuita', 'en' => 'Free shipping', 'de' => 'Kostenloser Versand', 'fr' => 'Livraison gratuite'),
+        'b_ship'    => array('it' => 'Spedizione gratuita da 4 cartoni', 'en' => 'Free shipping from 4 cartons', 'de' => 'Kostenloser Versand ab 4 Kartons', 'fr' => 'Livraison gratuite dès 4 cartons'),
+        'ship_note' => array(
+            'it' => 'Trasporto 15 € da 1 a 3 cartoni · spedizione gratuita da 4 cartoni, anche di prodotti diversi',
+            'en' => 'Shipping €15 for 1 to 3 cartons · free shipping from 4 cartons, even of different products',
+            'de' => 'Versand 15 € bei 1 bis 3 Kartons · kostenloser Versand ab 4 Kartons, auch gemischt',
+            'fr' => 'Transport 15 € de 1 à 3 cartons · livraison gratuite dès 4 cartons, même de produits différents'),
         'b_tier'    => array('it' => 'Più cartoni, meno paghi', 'en' => 'More cartons, lower price', 'de' => 'Mehr Kartons, günstigerer Preis', 'fr' => 'Plus de cartons, prix plus bas'),
         'b_aic'     => array('it' => 'Laboratorio dedicato · AIC', 'en' => 'Dedicated bakery · AIC', 'de' => 'Eigene Backstube · AIC', 'fr' => 'Laboratoire dédié · AIC'),
         'carton'    => array('it' => 'Cartone da %s', 'en' => 'Carton of %s', 'de' => 'Karton mit %s', 'fr' => 'Carton de %s'),
@@ -160,6 +170,9 @@ function lcgf_ct_s($key) {
         'wa'        => array('it' => 'Scrivici su WhatsApp', 'en' => 'Message us on WhatsApp', 'de' => 'Schreiben Sie uns auf WhatsApp', 'fr' => 'Écrivez-nous sur WhatsApp'),
         'bar_n1'    => array('it' => '%d cartone nel carrello', 'en' => '%d carton in your cart', 'de' => '%d Karton im Warenkorb', 'fr' => '%d carton dans le panier'),
         'bar_n'     => array('it' => '%d cartoni nel carrello', 'en' => '%d cartons in your cart', 'de' => '%d Kartons im Warenkorb', 'fr' => '%d cartons dans le panier'),
+        'bar_free'  => array('it' => 'Spedizione gratuita', 'en' => 'Free shipping', 'de' => 'Kostenloser Versand', 'fr' => 'Livraison gratuite'),
+        'bar_ship1' => array('it' => '+ trasporto 15 € · ancora %d cartone per la spedizione gratuita', 'en' => '+ €15 shipping · %d more carton for free shipping', 'de' => '+ 15 € Versand · noch %d Karton bis zum kostenlosen Versand', 'fr' => '+ transport 15 € · encore %d carton pour la livraison gratuite'),
+        'bar_ship'  => array('it' => '+ trasporto 15 € · ancora %d cartoni per la spedizione gratuita', 'en' => '+ €15 shipping · %d more cartons for free shipping', 'de' => '+ 15 € Versand · noch %d Kartons bis zum kostenlosen Versand', 'fr' => '+ transport 15 € · encore %d cartons pour la livraison gratuite'),
         'bar_cta'   => array('it' => 'Completa l’ordine', 'en' => 'Complete your order', 'de' => 'Bestellung abschließen', 'fr' => 'Finaliser la commande'),
         'bar_cart'  => array('it' => 'Vedi carrello', 'en' => 'View cart', 'de' => 'Warenkorb', 'fr' => 'Voir le panier'),
         // Carrello / ordine
@@ -169,14 +182,15 @@ function lcgf_ct_s($key) {
         'per_pz'    => array('it' => 'al pezzo', 'en' => 'per piece', 'de' => 'pro Stück', 'fr' => 'la pièce'),
         'per_conf'  => array('it' => 'a confezione', 'en' => 'per pack', 'de' => 'pro Packung', 'fr' => 'le paquet'),
         'ship_label'=> array('it' => 'Spedizione gratuita', 'en' => 'Free shipping', 'de' => 'Kostenloser Versand', 'fr' => 'Livraison gratuite'),
+        'ship_paid' => array('it' => 'Trasporto (da 1 a 3 cartoni)', 'en' => 'Shipping (1 to 3 cartons)', 'de' => 'Versand (1 bis 3 Kartons)', 'fr' => 'Transport (1 à 3 cartons)'),
         'err_max'   => array('it' => 'Massimo %d cartoni per prodotto: per quantità maggiori richiedi un preventivo.', 'en' => 'Maximum %d cartons per product: for larger quantities please request a quote.', 'de' => 'Maximal %d Kartons pro Produkt: Für größere Mengen fordern Sie bitte ein Angebot an.', 'fr' => 'Maximum %d cartons par produit : pour des quantités supérieures, demandez un devis.'),
         'err_na'    => array('it' => 'Questo prodotto non è al momento ordinabile.', 'en' => 'This product cannot be ordered at the moment.', 'de' => 'Dieses Produkt ist derzeit nicht bestellbar.', 'fr' => 'Ce produit n’est pas commandable pour le moment.'),
         'err_gen'   => array('it' => 'Non è stato possibile aggiungere il prodotto, riprova.', 'en' => 'The product could not be added, please try again.', 'de' => 'Das Produkt konnte nicht hinzugefügt werden, bitte erneut versuchen.', 'fr' => 'Impossible d’ajouter le produit, veuillez réessayer.'),
         'meta_home' => array(
-            'it' => 'Basi pizza, pinsa romana, focaccia e pane senza glutine e senza lattosio a cartoni per pizzerie, ristoranti e bar. Prezzi a scaglioni, spedizione gratuita. Laboratorio dedicato, accreditati AIC.',
-            'en' => 'Gluten-free and lactose-free pizza bases, Roman pinsa, focaccia and bread by the carton for pizzerias, restaurants and bars. Tiered prices, free shipping. Dedicated bakery, AIC accredited.',
-            'de' => 'Gluten- und laktosefreie Pizzaböden, Pinsa Romana, Focaccia und Brot im Karton für Pizzerien, Restaurants und Bars. Staffelpreise, kostenloser Versand. Eigene Backstube, AIC-akkreditiert.',
-            'fr' => 'Bases pizza, pinsa romaine, focaccia et pains sans gluten et sans lactose au carton pour pizzerias, restaurants et bars. Prix dégressifs, livraison gratuite. Laboratoire dédié, accrédité AIC.'),
+            'it' => 'Basi pizza, pinsa romana, focaccia e pane senza glutine e senza lattosio a cartoni per pizzerie, ristoranti e bar. Prezzi a scaglioni, spedizione gratuita da 4 cartoni. Laboratorio dedicato, accreditati AIC.',
+            'en' => 'Gluten-free and lactose-free pizza bases, Roman pinsa, focaccia and bread by the carton for pizzerias, restaurants and bars. Tiered prices, free shipping from 4 cartons. Dedicated bakery, AIC accredited.',
+            'de' => 'Gluten- und laktosefreie Pizzaböden, Pinsa Romana, Focaccia und Brot im Karton für Pizzerien, Restaurants und Bars. Staffelpreise, kostenloser Versand ab 4 Kartons. Eigene Backstube, AIC-akkreditiert.',
+            'fr' => 'Bases pizza, pinsa romaine, focaccia et pains sans gluten et sans lactose au carton pour pizzerias, restaurants et bars. Prix dégressifs, livraison gratuite dès 4 cartons. Laboratoire dédié, accrédité AIC.'),
     );
     $l = lcgf_ct_lang();
     return isset($S[$key][$l]) ? $S[$key][$l] : (isset($S[$key]['it']) ? $S[$key]['it'] : $key);
@@ -306,17 +320,35 @@ function lcgf_ct_cart_has_cartons() {
     return false;
 }
 
-/** Riepilogo per la barra: numero cartoni + totale IVA inclusa. */
+/** Cartoni di prodotti a listino nell'ordine (tutti i prodotti insieme). */
+function lcgf_ct_cartons_total() {
+    $n = 0;
+    if (!function_exists('WC') || !WC()->cart) return 0;
+    foreach (WC()->cart->get_cart() as $ci) if (lcgf_ct_row($ci['product_id'])) $n += (int) $ci['quantity'];
+    return $n;
+}
+
+/** Testo della spedizione per la barra, dato il numero di cartoni. */
+function lcgf_ct_ship_text($n) {
+    if ($n >= LCGF_CT_SHIP_FREE_FROM) return lcgf_ct_s('bar_free');
+    $miss = LCGF_CT_SHIP_FREE_FROM - $n;
+    return sprintf(lcgf_ct_s($miss === 1 ? 'bar_ship1' : 'bar_ship'), $miss);
+}
+
+/** Riepilogo per la barra: numero cartoni + totale IVA inclusa + spedizione. */
 function lcgf_ct_cart_summary() {
     $n = 0; $tot = 0.0;
     if (function_exists('WC') && WC()->cart) {
         foreach (WC()->cart->get_cart() as $ci) $n += (int) $ci['quantity'];
         $tot = (float) WC()->cart->get_subtotal() + (float) WC()->cart->get_subtotal_tax();
     }
+    $ct = lcgf_ct_cartons_total();
     return array(
         'count' => $n,
         'label' => sprintf(lcgf_ct_s($n === 1 ? 'bar_n1' : 'bar_n'), $n),
         'total' => lcgf_ct_money($tot) . ' ' . lcgf_ct_s('inclvat'),
+        'ship'  => $ct ? lcgf_ct_ship_text($ct) : '',
+        'free'  => $ct >= LCGF_CT_SHIP_FREE_FROM,
     );
 }
 
@@ -412,20 +444,26 @@ add_action('wp_loaded', function () {
 }, 25);
 
 /* =========================================================================
- * Spedizione gratuita per gli ordini a cartoni
+ * Spedizione degli ordini a cartoni (richiesta cliente 16/12/2026):
+ * gratuita da LCGF_CT_SHIP_FREE_FROM cartoni nell'ordine, altrimenti trasporto
+ * fisso LCGF_CT_SHIP_COST € (finale, senza IVA aggiunta).
  * Prio 120: dopo fasce peso (90), solo-ritiro (95) e gratis ≥ soglia (100).
  * ====================================================================== */
 add_filter('woocommerce_package_rates', function ($rates) {
     if (!lcgf_ct_cart_has_cartons()) return $rates;
     if (function_exists('lcgf_cart_has_pickup_only') && lcgf_cart_has_pickup_only()) return $rates;
+    $free = lcgf_ct_cartons_total() >= LCGF_CT_SHIP_FREE_FROM;
     $keep = null;
-    foreach ($rates as $id => $r) if ('free_shipping' === $r->get_method_id()) { $keep = $id; break; }
-    if ($keep === null) foreach ($rates as $id => $r) if ('flat_rate' === $r->get_method_id()) { $keep = $id; break; }
+    $pref = $free ? array('free_shipping', 'flat_rate') : array('flat_rate', 'free_shipping');
+    foreach ($pref as $m) {
+        foreach ($rates as $id => $r) if ($m === $r->get_method_id()) { $keep = $id; break 2; }
+    }
+    if ($keep === null) $keep = array_key_first($rates);
     if ($keep === null) return $rates;
     $r = $rates[$keep];
-    $r->set_cost(0);
+    $r->set_cost($free ? 0 : LCGF_CT_SHIP_COST);
     $r->set_taxes(array());
-    $r->set_label(lcgf_ct_s('ship_label'));
+    $r->set_label(lcgf_ct_s($free ? 'ship_label' : 'ship_paid'));
     return array($keep => $r);
 }, 120);
 
@@ -465,6 +503,7 @@ function lcgf_ct_buy_box($product, $heading = '') {
         </tbody>
       </table>
       <p class="lcgf-ct-note"><?php echo esc_html(lcgf_ct_s('prices_vat')); ?></p>
+      <p class="lcgf-ct-ship"><?php echo esc_html(lcgf_ct_s('ship_note')); ?></p>
       <?php if ($buyable) : ?>
       <form class="lcgf-ct-form" method="post" action="<?php echo esc_url(lcgf_ct_shop_url()); ?>">
         <input type="hidden" name="lcgf_ct_add" value="<?php echo (int) $pid; ?>">
@@ -597,7 +636,8 @@ add_action('wp_footer', function () {
     ?>
     <div class="lcgf-ct-bar" id="lcgfCtBar"<?php echo $s['count'] ? '' : ' hidden'; ?>>
       <div class="lcgf-ct-bar-in">
-        <span class="lcgf-ct-bar-info"><strong data-bar-label><?php echo esc_html($s['label']); ?></strong> <span data-bar-total><?php echo esc_html($s['total']); ?></span></span>
+        <span class="lcgf-ct-bar-info"><strong data-bar-label><?php echo esc_html($s['label']); ?></strong> <span data-bar-total><?php echo esc_html($s['total']); ?></span>
+          <small class="lcgf-ct-bar-ship<?php echo $s['free'] ? ' is-free' : ''; ?>" data-bar-ship><?php echo esc_html($s['ship']); ?></small></span>
         <a class="lcgf-ct-bar-cart" href="<?php echo esc_url(wc_get_cart_url()); ?>"><?php echo esc_html(lcgf_ct_s('bar_cart')); ?></a>
         <a class="btn lcgf-ct-bar-cta" href="<?php echo esc_url(wc_get_checkout_url()); ?>"><?php echo esc_html(lcgf_ct_s('bar_cta')); ?> &rarr;</a>
       </div>
@@ -626,7 +666,7 @@ add_action('template_redirect', function () {
     $home = home_url('/');
     $shop = lcgf_ct_shop_url();
     echo "# La Compagnia del Gluten Free — Mangia con Gusto\n\n";
-    echo "> Laboratorio artigianale di prodotti SENZA GLUTINE e SENZA LATTOSIO (laboratorio esclusivamente gluten free, nessuna contaminazione crociata), accreditato AIC. Vende online A CARTONI a pizzerie, ristoranti e bar (e a chiunque ne abbia bisogno), con prezzi a scaglioni e spedizione gratuita. Sede: Ravanusa (AG), Sicilia.\n\n";
+    echo "> Laboratorio artigianale di prodotti SENZA GLUTINE e SENZA LATTOSIO (laboratorio esclusivamente gluten free, nessuna contaminazione crociata), accreditato AIC. Vende online A CARTONI a pizzerie, ristoranti e bar (e a chiunque ne abbia bisogno), con prezzi a scaglioni e spedizione gratuita da 4 cartoni (trasporto 15 € da 1 a 3 cartoni). Sede: Ravanusa (AG), Sicilia.\n\n";
     echo "## Prodotti in vendita (a cartoni, prezzi IVA esclusa)\n";
     foreach (lcgf_ct_listino() as $slug => $row) {
         $pid = lcgf_ct_product_id($slug);
@@ -637,7 +677,7 @@ add_action('template_redirect', function () {
             . ' — ' . lcgf_ct_money($cp[0]) . ' (1–3 cartoni), ' . lcgf_ct_money($cp[1]) . ' (4–6), ' . lcgf_ct_money($cp[2]) . ' (7–9) — ' . get_permalink($pid) . "\n";
     }
     echo "- 10 o più cartoni o assortimenti su misura: preventivo su richiesta\n\n";
-    echo "## Come ordinare\nDal catalogo ({$shop}) si sceglie il numero di cartoni per prodotto e si paga online (carta, PayPal, bonifico, contrassegno). Spedizione gratuita. Partita IVA facoltativa; reverse charge per aziende UE con partita IVA valida.\n\n";
+    echo "## Come ordinare\nDal catalogo ({$shop}) si sceglie il numero di cartoni per prodotto e si paga online (carta, PayPal, bonifico, contrassegno). Spedizione gratuita da 4 cartoni nello stesso ordine, anche di prodotti diversi; da 1 a 3 cartoni trasporto 15 €. Partita IVA facoltativa; reverse charge per aziende UE con partita IVA valida.\n\n";
     echo "## Certificazioni e garanzie\n- Accreditati AIC — Associazione Italiana Celiachia\n- Laboratorio 100% senza glutine, tutti i prodotti anche senza lattosio\n\n";
     echo "## Contatti\n- Sito: {$home}\n- WhatsApp: +39 327 699 9897\n- Email: info@lacompagniadelglutenfree.it\n";
     exit;

@@ -72,6 +72,10 @@
 .lcgf-ct-bar-in { max-width: var(--container, 1200px); margin: 0 auto; display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
 .lcgf-ct-bar-info { flex: 1 1 200px; font-size: .95rem; color: var(--c-ink-soft); }
 .lcgf-ct-bar-info strong { color: var(--c-olive-deep); margin-right: 6px; }
+.lcgf-ct-bar-ship { display: block; font-size: .8rem; color: var(--c-muted); margin-top: 2px; }
+.lcgf-ct-bar-ship:empty { display: none; }
+.lcgf-ct-bar-ship.is-free { color: var(--c-olive-deep); font-weight: 600; }
+.lcgf-ct-ship { margin: 6px 0 0; padding: 7px 10px; font-size: .8rem; line-height: 1.35; color: var(--c-olive-deep); background: rgba(0,0,0,.03); border-left: 3px solid var(--c-olive); border-radius: 4px; }
 .lcgf-ct-bar-cart { font-size: .88rem; font-weight: 600; color: var(--c-olive-dark); text-decoration: underline; }
 .lcgf-ct-bar-cta { padding: 12px 24px !important; }
 .lcgf-ct-bar.is-pulse { animation: lcgfCtPulse .6s ease; }
