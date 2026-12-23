@@ -113,17 +113,17 @@ if ($Prima) {
 }
 try {
   foreach ($f in $File) {
-    $nuovo = "$tmp\nuovi\wp-content\$f"
-    Set-Remoto $accesso $nuovo $f
+    $sorgente = "$tmp\nuovi\wp-content\$f"
+    Set-Remoto $accesso $sorgente $f
     Get-Remoto $accesso $f "$tmp\riletti\$f"
-    if ((Get-Impronta $nuovo) -ne (Get-Impronta "$tmp\riletti\$f")) { throw "$f riletto diverso" }
+    if ((Get-Impronta $sorgente) -ne (Get-Impronta "$tmp\riletti\$f")) { throw "$f riletto diverso" }
     Write-Host "caricato e verificato $f"
   }
   if (-not (Test-Sito)) { throw 'il sito non risponde bene' }
   Write-Host 'Pubblicazione riuscita.' -ForegroundColor Green
 } catch {
   Write-Host "Errore: $_. Rimetto i file di prima." -ForegroundColor Red
-  foreach ($f in $File) { if ($Nuovo) { Remove-Remoto $accesso $f } else { Set-Remoto $accesso (Join-Path $online $f) $f } }
+  foreach ($f in $File) { if ($Nuovo) { try { Remove-Remoto $accesso $f } catch { Write-Host "$f non era ancora online" } } else { Set-Remoto $accesso (Join-Path $online $f) $f } }
   [void](Test-Sito)
   throw
 }
