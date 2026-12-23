@@ -3,16 +3,19 @@
 #   -Azione Salva       chiede la password UNA volta e la salva cifrata per questo utente Windows
 #   -Azione Prova       controlla l'accesso ed elenca mu-plugins
 #   -Azione Pubblica    -File <percorsi sotto wp-content> [-Prima <commit atteso online>]
+#                       -Nuovo se i file online non ci sono ancora
 #   -Azione Ripristina  -Copia <cartella della copia>
+#   -Azione Elimina     -File <percorsi> (prima ne scarica una copia)
 #
 # Pubblica: scarica una copia dei file online, si ferma se sono diversi da quelli del commit
 # -Prima, carica la versione di HEAD con un nome provvisorio e la rinomina, la rilegge e controlla
 # il sito. Se il sito non risponde rimette da solo la copia. La password non si stampa mai.
 param(
-  [Parameter(Mandatory)][ValidateSet('Salva', 'Prova', 'Pubblica', 'Ripristina')][string]$Azione,
+  [Parameter(Mandatory)][ValidateSet('Salva', 'Prova', 'Pubblica', 'Ripristina', 'Elimina')][string]$Azione,
   [string[]]$File = @(),
   [string]$Prima = '',
-  [string]$Copia = ''
+  [string]$Copia = '',
+  [switch]$Nuovo
 )
 $ErrorActionPreference = 'Stop'
 $Server = 'web106.keliweb.com'
@@ -34,6 +37,9 @@ function Get-Remoto($Accesso, [string]$Percorso, [string]$Dove) {
 }
 function Set-Remoto($Accesso, [string]$Locale, [string]$Percorso) {
   Invoke-Ftp $Accesso @('-T', $Locale, "ftp://$Server/$Percorso.nuovo", '-Q', "-RNFR /$Percorso.nuovo", '-Q', "-RNTO /$Percorso")
+}
+function Remove-Remoto($Accesso, [string]$Percorso) {
+  Invoke-Ftp $Accesso @('--list-only', '-o', 'NUL', "ftp://$Server/mu-plugins/", '-Q', "-DELE /$Percorso")
 }
 function Get-Impronta([string]$F) { (Get-FileHash -Algorithm SHA256 -LiteralPath $F).Hash }
 function Export-Commit([string]$Commit, [string[]]$Percorsi, [string]$Dove) {
@@ -85,8 +91,15 @@ New-Item -ItemType Directory -Force $copie | Out-Null
 Set-Content -LiteralPath (Join-Path $copie '.gitignore') -Value '*' -Encoding ascii
 $online = Join-Path $copie $giro
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "lcgf-$giro"
+if ($Azione -eq 'Elimina') {
+  foreach ($f in $File) { Get-Remoto $accesso $f (Join-Path $online $f); Remove-Remoto $accesso $f; Write-Host "eliminato $f (copia in $online)" }
+  [void](Test-Sito); return
+}
 Export-Commit 'HEAD' $File "$tmp\nuovi"
-foreach ($f in $File) { Get-Remoto $accesso $f (Join-Path $online $f) }
+if ($Nuovo) {
+  $presenti = Invoke-Ftp $accesso @('--list-only', "ftp://$Server/mu-plugins/")
+  foreach ($f in $File) { if ($presenti -contains $f) { throw "$f c'è già online: togli -Nuovo." } }
+} else { foreach ($f in $File) { Get-Remoto $accesso $f (Join-Path $online $f) } }
 Write-Host "Copia dei file online: $online"
 if ($Prima) {
   Export-Commit $Prima $File "$tmp\prima"
@@ -110,7 +123,7 @@ try {
   Write-Host 'Pubblicazione riuscita.' -ForegroundColor Green
 } catch {
   Write-Host "Errore: $_. Rimetto i file di prima." -ForegroundColor Red
-  foreach ($f in $File) { Set-Remoto $accesso (Join-Path $online $f) $f }
+  foreach ($f in $File) { if ($Nuovo) { Remove-Remoto $accesso $f } else { Set-Remoto $accesso (Join-Path $online $f) $f } }
   [void](Test-Sito)
   throw
 }
