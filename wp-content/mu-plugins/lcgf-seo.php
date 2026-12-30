@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('LCGF_SEO_VER', '2026-12-30-1');
+define('LCGF_SEO_VER', '2026-12-30-2');
 
 function lcgf_seo_lang() {
     $l = function_exists('pll_current_language') ? pll_current_language('slug') : '';
@@ -77,6 +77,13 @@ add_filter('wpseo_opengraph_url', 'lcgf_seo_shop_self', 50);
  *    302 perché possono tornare in vendita.
  * ====================================================================== */
 add_action('template_redirect', function () {
+    // Categoria rimasta senza prodotti in vendita: per Google è una pagina vuota ("soft 404").
+    if (function_exists('is_product_category') && is_product_category()) {
+        global $wp_query;
+        $url = (int) $wp_query->found_posts === 0 ? lcgf_seo_shop_url(lcgf_seo_lang()) : '';
+        if ($url) { wp_safe_redirect($url, 302); exit; }
+        return;
+    }
     if (!is_404()) return;
     $path = trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
     if (!preg_match('~^(?:(en|de|fr)/)?(prodotto|categoria-prodotto)/(?:[^/]+/)*([^/]+)$~', $path, $m)) return;
@@ -84,8 +91,8 @@ add_action('template_redirect', function () {
     $slug = sanitize_title($m[3]);
     if ($m[2] === 'prodotto') {
         $ok = $wpdb->get_var($wpdb->prepare(
-            "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_lcgf_hidden' AND m.meta_value = 'yes'
-             WHERE p.post_type = 'product' AND p.post_status = 'draft' AND p.post_name = %s LIMIT 1", $slug));
+            "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'product' AND post_status IN ('draft', 'private', 'trash')
+             AND post_name IN (%s, %s) LIMIT 1", $slug, $slug . '__trashed'));
     } else {
         $ok = $wpdb->get_var($wpdb->prepare(
             "SELECT t.term_id FROM {$wpdb->terms} t JOIN {$wpdb->term_taxonomy} x ON x.term_id = t.term_id
