@@ -1718,7 +1718,7 @@ add_action('template_redirect', function () {
 
     // Salta i crawler (preserva l'indicizzazione per lingua via hreflang)
     $ua = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
-    if ($ua && preg_match('/bot|crawl|spider|slurp|mediapartners|facebookexternalhit|embedly|whatsapp|telegram|preview/i', $ua)) return;
+    if ($ua && preg_match('/bot|crawl|spider|slurp|mediapartners|facebookexternalhit|embedly|whatsapp|telegram|preview|Google-InspectionTool|GoogleOther|Lighthouse|ChatGPT|Claude|Perplexity/i', $ua)) return;
 
     // Non interferire con la navigazione interna (es. click sul selettore lingua)
     $ref = wp_get_referer();
@@ -1747,6 +1747,7 @@ add_action('template_redirect', function () {
         // Primo accesso: lingua del browser, fallback inglese
         $target = in_array('en', $available, true) ? 'en' : $current;
         $accept = isset($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? strtolower($_SERVER['HTTP_ACCEPT_LANGUAGE']) : '';
+        if (!$accept) return; // strumenti e motori che non dichiarano la lingua: niente reindirizzamento
         if ($accept) {
             foreach (explode(',', $accept) as $part) {
                 $code = substr(trim(explode(';', $part)[0]), 0, 2);
@@ -1922,53 +1923,5 @@ add_action('init', function () {
 });
 
 /* JSON-LD schema.org Product/Offer sulle pagine prodotto (single) */
-add_action('wp_footer', function () {
-    if (!function_exists('is_product') || !is_product()) return;
-    $product = wc_get_product(get_queried_object_id());
-    if (!$product instanceof WC_Product) return;
-    $url = get_permalink($product->get_id());
-    $img = wp_get_attachment_url($product->get_image_id());
-    $desc = wp_strip_all_tags($product->get_short_description() ?: $product->get_description() ?: $product->get_name());
-    $schema = [
-        '@context'    => 'https://schema.org/',
-        '@type'       => 'Product',
-        'name'        => $product->get_name(),
-        'description' => mb_substr($desc, 0, 500),
-        'url'         => $url,
-        'brand'       => ['@type' => 'Brand', 'name' => 'La Compagnia del Gluten Free'],
-    ];
-    if ($img) $schema['image'] = [$img];
-    if ($product->get_sku()) $schema['sku'] = $product->get_sku();
-    $instock = $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock';
-    $cur = get_woocommerce_currency();
-    if ($product->is_type('variable')) {
-        $prices = $product->get_variation_prices(true);
-        $arr = !empty($prices['price']) ? array_map('floatval', $prices['price']) : [];
-        $schema['offers'] = [
-            '@type'         => 'AggregateOffer',
-            'priceCurrency' => $cur,
-            'lowPrice'      => wc_format_decimal($arr ? min($arr) : $product->get_price(), 2),
-            'highPrice'     => wc_format_decimal($arr ? max($arr) : $product->get_price(), 2),
-            'offerCount'    => count($arr),
-            'availability'  => $instock,
-            'url'           => $url,
-        ];
-    } else {
-        $schema['offers'] = [
-            '@type'         => 'Offer',
-            'priceCurrency' => $cur,
-            'price'         => wc_format_decimal($product->get_price(), 2),
-            'availability'  => $instock,
-            'url'           => $url,
-            'priceValidUntil' => gmdate('Y-12-31'),
-        ];
-    }
-    if ((int) $product->get_review_count() > 0) {
-        $schema['aggregateRating'] = [
-            '@type'       => 'AggregateRating',
-            'ratingValue' => (string) $product->get_average_rating(),
-            'reviewCount' => (int) $product->get_review_count(),
-        ];
-    }
-    echo "\n" . '<script type="application/ld+json">' . wp_json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
-}, 20);
+// La scheda Product la genera WooCommerce (marca aggiunta in mu-plugins/lcgf-seo.php):
+// qui ce n'era una seconda, che Google leggeva come doppione.
