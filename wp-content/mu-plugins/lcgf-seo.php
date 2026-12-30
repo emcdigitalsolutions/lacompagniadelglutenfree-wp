@@ -89,8 +89,11 @@ add_action('template_redirect', function () {
     if (!preg_match('~^(?:(en|de|fr)/)?(prodotto|categoria-prodotto)/(?:[^/]+/)*([^/]+)$~', $path, $m)) return;
     global $wpdb;
     $slug = sanitize_title($m[3]);
+    // Prodotti cancellati del tutto (non sono più nel database), dall'elenco 404 di Search Console del 30/12/2026.
+    $tolti = array('cheesecake', 'cheesecake-4', 'pan-focaccia', 'focaccia-bread', 'focaccia-brot', 'bruschetta', 'bruschetta-3',
+        'sandwich-bread', 'kastenbrot', 'fruit-tart', 'obstkuchen', 'chapelure', 'gressins', 'grissini-2', 'tiramisu-3');
     if ($m[2] === 'prodotto') {
-        $ok = $wpdb->get_var($wpdb->prepare(
+        $ok = in_array($slug, $tolti, true) ? 1 : $wpdb->get_var($wpdb->prepare(
             "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'product' AND post_status IN ('draft', 'private', 'trash')
              AND post_name IN (%s, %s) LIMIT 1", $slug, $slug . '__trashed'));
     } else {
